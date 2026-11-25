@@ -1,0 +1,25 @@
+{
+  "name": "zerozum-to-actual",
+  "version": "0.1.0",
+  "description": "Convert a zerozum export into a YNAB5 JSON file that Actual Budget can import, and verify the result.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "zerozum-to-actual": "./src/cli.ts"
+  },
+  "scripts": {
+    "start": "node src/cli.ts",
+    "test": "node --test 'test/*.test.ts'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  }
+}
