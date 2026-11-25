@@ -36,10 +36,10 @@ Use a scratch budget first.
 ## 3. Verify
 
 ```sh
-node src/cli.ts verify /path/to/zerozum-export /path/to/actual-export.zip --as-of 2026-11-21
+node src/cli.ts verify /path/to/zerozum-export /path/to/actual-export.zip
 ```
 
-`--as-of` is the date zerozum's balances are shown for: its sidebar ignores transactions dated in the future.
+zerozum's numbers are a snapshot of the day it was exported (its balances and activity ignore transactions dated later). So `verify` compares as of that day, which it takes from the modification time of `budget.csv`. If you copied the files and lost that, pass `--as-of YYYY-MM-DD` with the export day. Comparing as of a later day gives harmless differences in the current month.
 
 | Check | Rule |
 |---|---|

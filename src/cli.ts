@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { findGaps, loadConfig, saveConfig, type Config } from "./config.ts";
@@ -17,11 +17,22 @@ const USAGE = `zerozum-to-actual
 Options
   --config <file>   answers file (default: <export-dir>/zerozum-to-actual.config.json)
   --out <dir>       convert: output folder (default: <export-dir>/out)
-  --as-of <date>    verify: balance date YYYY-MM-DD (default: today)
+  --as-of <date>    verify: compare as of this date, YYYY-MM-DD
+                    (default: the day budget.csv was last modified, i.e. the export day)
   --yes             init/convert: accept the default answer for every question
 `;
 
-const today = () => new Date().toISOString().slice(0, 10);
+const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = () => isoDate(new Date());
+
+/**
+ * zerozum's numbers are a snapshot of the day it was exported, so verify compares
+ * as of that day. The file's modification time is the closest record of it.
+ */
+function exportDate(exportDir: string): string {
+  return isoDate(statSync(join(exportDir, "budget.csv")).mtime);
+}
 
 async function ensureConfig(exportDir: string, configPath: string, yes: boolean): Promise<{ cfg: Config; txs: ReturnType<typeof loadExport>["transactions"]; budget: ReturnType<typeof loadExport>["budget"] }> {
   const { transactions, budget } = loadExport(exportDir);
@@ -75,7 +86,9 @@ async function main() {
   } else if (command === "verify") {
     if (!extra) { console.log(USAGE); process.exit(1); }
     const { cfg, txs, budget } = await ensureConfig(exportDir, configPath, true);
-    const report = verify(txs, budget, cfg, readFileSync(resolve(extra)), values["as-of"] ?? today());
+    const asOf = values["as-of"] ?? exportDate(exportDir);
+    if (!values["as-of"]) console.log(`Comparing as of ${asOf} (the day budget.csv was exported; override with --as-of)\n`);
+    const report = verify(txs, budget, cfg, readFileSync(resolve(extra)), asOf);
     console.log(renderReport(report));
     process.exit(report.ok ? 0 : 2);
   } else {

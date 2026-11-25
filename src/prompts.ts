@@ -10,8 +10,18 @@ export interface Asker {
 }
 
 export function stdioAsker(): Asker {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  return { ask: (q) => rl.question(q), close: () => rl.close() };
+  // Read through an async iterator so answers piped in all at once are buffered,
+  // not dropped between questions.
+  const rl = createInterface({ input: process.stdin });
+  const lines = rl[Symbol.asyncIterator]();
+  return {
+    ask: async (q) => {
+      process.stdout.write(q);
+      const next = await lines.next();
+      return next.done ? "" : next.value;
+    },
+    close: () => rl.close(),
+  };
 }
 
 /** Non-interactive: always take the default. Used with --yes. */
