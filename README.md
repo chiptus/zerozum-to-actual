@@ -86,3 +86,7 @@ npm run typecheck
 The sources run directly through Node's type stripping (`node src/cli.ts`). The published package ships compiled JavaScript in `dist/`, because Node does not strip types in installed packages.
 
 `verify` is tested against a fake Actual database in Actual's real table layout, and the end-to-end tests run the real CLI on a small fabricated export in `test/fixtures/sample-export`.
+
+## License
+
+[MIT](LICENSE)
