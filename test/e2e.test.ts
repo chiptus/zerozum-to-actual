@@ -8,7 +8,8 @@ import { loadConfig } from "../src/config.ts";
 import type { YnabBudget } from "../src/convert.ts";
 import { fakeActualExport } from "./helpers.ts";
 
-const CLI = join(import.meta.dirname, "..", "src", "cli.ts");
+// ZZ_CLI lets the same tests run against the built package (npm run test:dist).
+const CLI = join(import.meta.dirname, "..", process.env["ZZ_CLI"] ?? "src/cli.ts");
 const FIXTURE = join(import.meta.dirname, "fixtures", "sample-export");
 let dir: string;
 

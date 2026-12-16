@@ -2,18 +2,42 @@
   "name": "zerozum-to-actual",
   "version": "0.1.0",
   "description": "Convert a zerozum export into a YNAB5 JSON file that Actual Budget can import, and verify the result.",
+  "keywords": [
+    "zerozum",
+    "actual",
+    "actualbudget",
+    "budget",
+    "ynab",
+    "migration",
+    "export"
+  ],
+  "author": "Chaim Lev-ari",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chiptus/zerozum-to-actual.git"
+  },
+  "homepage": "https://github.com/chiptus/zerozum-to-actual#readme",
+  "bugs": {
+    "url": "https://github.com/chiptus/zerozum-to-actual/issues"
+  },
   "type": "module",
-  "private": true,
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.13"
   },
   "bin": {
-    "zerozum-to-actual": "./src/cli.ts"
+    "zerozum-to-actual": "./dist/cli.js"
   },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "start": "node src/cli.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
     "test": "node --test 'test/*.test.ts'",
-    "typecheck": "tsc --noEmit"
+    "test:dist": "npm run build && ZZ_CLI=dist/cli.js node --test test/e2e.test.ts",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run test:dist"
   },
   "dependencies": {
     "fflate": "^0.8.3"
